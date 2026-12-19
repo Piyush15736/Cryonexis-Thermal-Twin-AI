@@ -18,6 +18,10 @@ def test_session():
     assert a.session_state.home["budget"] == 4200
     click("Compare strategies")
     assert a.metric[0].value == "₹4,050"
+    click("₹0")
+    assert a.metric[0].value == "₹0"
+    click("₹4,200")
+    assert a.metric[0].value == "₹4,050"
     click("Household Assessment")
     next(n for n in a.number_input if n.label == "Occupants").set_value(5)
     click("Run assessment")

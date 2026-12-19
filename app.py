@@ -99,6 +99,11 @@ def budget_change():
     s.home = {**s.home, "budget": s.cap}
 
 
+def set_budget(amount):
+    s.cap = amount
+    budget_change()
+
+
 def budget():
     s.setdefault("cap", h["budget"])
     st.slider(
@@ -217,6 +222,7 @@ if s.cloud and s.get("remote_key") != run_key:
         s.verified = now.strftime("%d %b %Y · %H:%M IST")
     except Exception:
         s.cloud = False
+        s.test_ok = False
         st.warning(
             "Lambda unavailable. Running locally. Check AWS login, function and region."
         )
@@ -388,6 +394,8 @@ elif s.page == 2:
     st.caption(ASSUMPTIONS)
     st.button("Adjust budget", on_click=go_to, args=(3,))
 elif s.page == 3:
+    for column, amount in zip(st.columns(4), (0, 1500, 4200, 8000)):
+        column.button(f"₹{amount:,}", on_click=set_budget, args=(amount,), width="stretch")
     budget()
     metrics(
         ("Plan cost", f"₹{cost:,}"),

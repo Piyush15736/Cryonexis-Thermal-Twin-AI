@@ -20,7 +20,9 @@ def plans(h, outdoor):
     for n in range(len(choices) + 1):
         for ids in combinations(choices, n):
             # Film and seals assume competing frame attachment space.
-            if {1, 2}.issubset(ids) or sum(ITEMS[i]["cost"] for i in ids) > h["budget"]:
+            if {"Window seals", "Window film"}.issubset(ITEMS[i]["name"] for i in ids):
+                continue
+            if sum(ITEMS[i]["cost"] for i in ids) > h["budget"]:
                 continue
             yield simulate(h, outdoor, ids)
 
