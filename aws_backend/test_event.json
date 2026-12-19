@@ -1,0 +1,33 @@
+{
+  "home": {
+    "city": "Delhi",
+    "length": 4,
+    "width": 3,
+    "height": 2.8,
+    "wall": "Brick",
+    "roof": "Concrete",
+    "window": 2.5,
+    "glazing": "Single",
+    "door": "Loose",
+    "insulation": "None",
+    "draft": "High",
+    "initial": 19,
+    "people": 3,
+    "budget": 1500,
+    "reference": 18
+  },
+  "outdoor": [
+    12,
+    11,
+    10,
+    9,
+    8,
+    7,
+    6,
+    5,
+    5,
+    4,
+    4,
+    5
+  ]
+}
