@@ -6,6 +6,8 @@ Piyush Bhor · Team Cryonexis · Solo · AI for Social Good · AWS Winter Hacks 
 
 A weather forecast cannot tell a family which draft or insulation improvement to buy. Cryonexis estimates how one room cools overnight and tests affordable packages against that room's heat balance. A community view explores how a relief organization might distribute a shared fund across synthetic homes.
 
+**Verified on AWS** · Private Lambda in Mumbai · 30 passing tests · Local Streamlit interface
+
 ![Dashboard with a synthetic Delhi night, budget slider and calculated plan](assets/overview.png)
 
 ## Try it on Windows
@@ -32,6 +34,14 @@ The Delhi demo has a 4 × 3 × 2.8 m brick room, concrete roof, 2.5 m² of singl
 
 With ₹1,500 the solver picks window seals and curtains for ₹1,450. At ₹4,200 it tests 19 feasible packages and chooses a door sweep, window seals and professional roof lining. The reduction is **9.49 °C·h** from baseline. Greedy buys curtains early and cannot fit the roof work. Sometimes the two strategies tie. All figures are simulated and rounded independently.
 
+![Budget sensitivity and alternative strategies](assets/optimizer.png)
+
+## Explore the thermal twin
+
+Move the hourly selector between 18:00 and 06:00 and switch between baseline and optimized. The colors show modeled heat-flow magnitudes on a shared scale. The labels show signed watts. Because a warmer room can lose heat faster, compare the conductance bars to isolate the effect of a retrofit.
+
+![Thermal twin with hourly comparison and conductance](assets/twin.png)
+
 ## How it works
 
 ```mermaid
@@ -50,9 +60,15 @@ flowchart LR
 - **Twin** solves a first-order energy balance analytically for each hour. Heat flow depends on exposed area, fabric properties and air exchange. Internal gains and effective heat capacity slow cooling.
 - **Optimizer** enumerates applicable compatible subsets within budget. Each gets a fresh simulation. The lowest integrated temperature deficit wins, then the lowest spend. Inspect sensitivity at ±20% heat loss.
 - **Community** computes a multiple-choice knapsack over household packages. **Reports** exports CSV and printable HTML.
-- **AWS** includes a private Lambda package and a signed client that cross-checks returned calculations. Local handler and client contract tested. Deployment and real invocation remain unverified. Bedrock is optional and can only prioritize calculated facts. No Bedrock request was made during development.
+- **AWS** includes a private Lambda package and a signed client that cross-checks returned calculations. The deployed function was invoked from the dashboard and matched the local engine for both the ₹1,500 and ₹4,200 caps. Bedrock is optional and can only prioritize calculated facts. No Bedrock request was made during development.
 
-See [architecture](docs/architecture.md), [model and assumptions](docs/methodology.md) and [AWS deployment, permissions, costs and cleanup](docs/aws_deployment.md). Environment variables are listed in [.env.example](.env.example). Set them in the launching shell. The app does not load .env files. Keep credentials in AWS-managed profiles.
+See [architecture](docs/architecture.md), [model and assumptions](docs/methodology.md) and [AWS deployment, permissions, costs and cleanup](docs/aws_deployment.md). [.env.example](.env.example) records the fixed SDK profile and region and the optional model variable. The app does not load .env files. Keep credentials in AWS-managed profiles.
+
+![Verified response in the dashboard](assets/aws.png)
+
+The local UI starts without invoking AWS. In an authorized environment, open AWS Integration and use Test AWS Connection. New sessions show their own verification state. The existing role and named profile are described in the deployment guide. Public code does not include AWS access.
+
+![Community allocation](assets/community.png)
 
 ## Verification
 
@@ -61,7 +77,7 @@ See [architecture](docs/architecture.md), [model and assumptions](docs/methodolo
 .\.venv\Scripts\python -m pip check
 ```
 
-24 tests passed on Windows with Python 3.13.17. Tests cover validation, analytic behavior, exhaustive comparisons, weather fallback, allocation, dashboard state, reports, handler and stubbed SDK responses. An additional live Delhi forecast check returned 12 hours. For optional browser QA with Edge and the server running, install Playwright separately and run the script below. It refreshes the dashboard screenshot.
+30 tests passed on Windows with Python 3.13.17. Tests cover validation, analytic behavior, exhaustive comparisons, weather fallback, allocation, dashboard state, reports, handler and stubbed SDK responses, all sensitivity breakpoints, hourly heat-flow rendering, form validation and cloud failover. An additional live Delhi forecast check returned 12 hours. For optional browser QA with Edge and the server running, install Playwright separately and run the script below. It refreshes the dashboard screenshot.
 
 ```powershell
 .\.venv\Scripts\python -m pip install playwright==1.66.1

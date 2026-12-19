@@ -7,4 +7,4 @@
 5. Local facts are deterministic. A configured Bedrock model can order those facts on explicit request. Any response other than a complete permutation of integer indices is discarded. No generated prose is displayed.
 6. Reports are generated in memory. The browser stores downloads. Avoid sharing sensitive inputs. No public HTTP endpoint, persistent home store or analytics service is required.
 
-See [deployment](aws_deployment.md) for the JSON contract and permissions. The repository screenshot displays the synthetic scenario only.
+See [deployment](aws_deployment.md) for the JSON contract and permissions. The repository screenshots use synthetic households. The AWS response was captured during a genuine invocation. The viewer starts in local mode and verification is per session. The sensitivity curve enumerates local packages once and retains the best result as each new cost becomes affordable.

@@ -28,9 +28,15 @@ T(next) = E + (T(current) − E) exp(−3600 H/C)
 
 The exponential keeps each step between its start and equilibrium. Compute the average by trapezoidal integration divided by 12 hours. Integrate max(reference − T, 0) on the hourly grid with the same rule. A crossing within an hour is approximate. Minima include the starting state. Repeat baseline and the fixed selected package at 80%, 100% and 120% of total H. This is a stress test, without statistical confidence bounds.
 
+## Interpreting the twin
+
+At a selected time, component heat flow in watts is H_component × (T_indoor − T_outdoor). Positive means outward. The displayed net is the sum of envelope and air flows, before occupant gains. A rising indoor temperature can increase the flow through unchanged surfaces. Compare the W/K bars to see changes in conductance alone. The 06:00 display holds the final outdoor forcing for that endpoint. The overview shows the hour with the greatest baseline indoor minus outdoor difference.
+
+Colors interpolate from blue to amber by absolute watts, scaled to the maximum component magnitude across both runs and all hours with a 1 W floor. This is a modeled schematic. It contains no camera or sensor measurements. The budget curve sorts packages by spend and retains each newly attainable minimum deficit. Percentage reduction is undefined for a zero baseline, which gets a text label instead.
+
 ## Search and safety
 
-[Catalog](../data/interventions.json) costs assume one small-room installation per item irrespective of area. A factor multiplies the named component's W/K. For example, two air products multiply their remaining fractions, then the engine applies a floor equivalent to 0.5 ACH. The floor is a numerical assumption only and cannot establish adequate ventilation. Window seals and film are assumed to need the same frame space. Do not rename those products without updating the exclusion in the optimizer.
+[Catalog](../data/interventions.json) costs assume one small-room installation per item irrespective of area. A factor multiplies the named component's W/K. For example, two air products multiply their remaining fractions, then the engine applies a floor equivalent to 0.5 ACH. The floor is a numerical assumption only and cannot establish adequate ventilation. Window seals and film are assumed to need the same frame space. Keep these product names consistent with the optimizer exclusion.
 
 Enumerate all 2^n subsets of applicable products, including doing nothing. Reject incompatible or over-budget subsets. Rank by cold degree-hours then INR, preserving enumeration order on a double tie. The greedy comparison adds affordable compatible items by ascending cost. Recalculation captures overlapping effects and diminishing benefits. A very warm night can make doing nothing optimal.
 

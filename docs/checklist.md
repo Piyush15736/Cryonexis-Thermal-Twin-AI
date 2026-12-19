@@ -1,25 +1,26 @@
-# Judging review and submission checklist
+# Recording and submission checklist
 
-| Area | Demonstrable evidence | Remaining gap |
+| Judging area | Evidence | Gap |
 |---|---|---|
-| Idea and impact | Household constraint, cold exposure measure, community allocation | No field study or beneficiary feedback |
-| Built on AWS | Shared Python handler, deployment script, authenticated SDK client, contract tests | Expired session. Obtain a genuine invocation and record the result |
-| Design and usability | Original house illustration, responsive dashboard, price shortcuts, reports | Wider accessibility and device testing |
-| Execution | 24 automated tests, Edge downloads, live weather and offline demo | Calibration, regional price verification and deployment test |
-| Demo video | Timed script with exact inputs and alternatives | Record, upload and check access |
+| Idea and impact | Household spending choices and community funding | No field study |
+| Built on AWS | Private Lambda deployed and verified in Mumbai with signed dashboard calls | Browser sessions require local authorized credentials |
+| Design | Responsive navigation, interactive heat-flow twin, mobile overview | Wider accessibility and device testing |
+| Execution | 30 tests, Edge downloads, live weather, offline fallback and cloud checks | Local quotes and calibration |
+| Video | [Timed narration](demo_script.md) | Record and upload |
 
-- [ ] Confirm registration, submission fields, allowed AI use and deadline in the [event portal](https://wemakedevs.org/aws/winter). The supplied brief states 20 December 2026 at midnight IST. Resolve the midnight ambiguity with the organizer and submit early.
-- [ ] Renew AWS login and follow [deployment](aws_deployment.md). Capture an actual successful result privately. Update AWS status in README and submission text only when verified.
-- [ ] Run the tests and load the demo. Compare ₹1,500 and ₹4,200. Check offline labels, reports and the community case.
-- [ ] Review authorship, MIT license, dependencies and all files. Repeat credential scanning after edits. Commit any verified status updates before publication.
-- [ ] Create an empty public GitHub repository with no initial README. Use the commands below only when ready to publish. Authenticate through the browser or Git Credential Manager. Do not embed credentials in URLs.
-- [ ] Verify the repository and video links in a signed-out browser. Replace both placeholders in the submission form. Keep the recording under three minutes and omit private account information.
-- [ ] Submit through the official portal, save the confirmation and clean up AWS after judging when permitted.
+## Before recording
 
-```powershell
-git status --short
-git remote add origin https://github.com/YOUR_USERNAME/Cryonexis-Thermal-Twin-AI.git
-git push -u origin main
-```
+- [ ] Check registration, submission fields, AI disclosures and the deadline on the [organizer portal](https://wemakedevs.org/aws/winter). Submit early.
+- [ ] Open http://127.0.0.1:8501 at 1440 × 900 or larger. Use 90–100% zoom. Keep the sidebar visible and scroll to the top.
+- [ ] Use Windows Do Not Disturb. Hide bookmarks, other tabs, account identifiers, terminals and AWS consoles. Capture the browser window only.
+- [ ] Check microphone input and listen to a ten-second test clip. Aim for 1080p at 30 fps and a total runtime of 2:45.
+- [ ] Confirm the approved profile remains signed in. Check billing before additional cloud requests. Keep AWS mode off until the recorded verification.
+- [ ] Load Demo Scenario. Confirm simulated Delhi, 18 °C reference, ₹1,500 and 83.42 baseline. Rehearse the local path once.
+- [ ] Start recording and follow the script. Hold the pointer away from key figures. Pause briefly on 19 packages, 9.49 avoided and the actual AWS match.
+- [ ] Review the exported video from beginning to end. Verify readable numbers, clear sound, no credentials or notifications, and runtime below three minutes.
 
-The repository was initialized locally with a placeholder non-deliverable author email because Git had no configured email. Configure a verified GitHub noreply address for future commits if desired.
+## Submit
+
+- [ ] Upload the recording, check playback without signing in and replace the video placeholder in [submission text](submission_description.md).
+- [ ] Verify public repository access and confirm the entry includes team name, solo developer, AI tools and the prototype limitations.
+- [ ] Submit through the organizer portal, save the confirmation and retain the function while judging requires it. See [cleanup](aws_deployment.md) afterward.

@@ -1,41 +1,41 @@
-# Recording plan · 2 minutes 50 seconds
+# Cryonexis · 2 minute 45 second recording
 
-Prepare the app at desktop width. Load the demo, open Compare strategies, and select ₹4,200. Hide account details, notifications and terminal profiles. Record the cloud segment only after authorization and successful deployment. Use the fallback narration if still blocked.
+Use the [recording checklist](checklist.md). Begin in local mode to avoid repeated AWS calls while changing the budget. This sequence uses one signed invocation near the end. Keep the browser on the dashboard.
 
-## 0:00–0:20 · The decision
+## 0:00–0:18 · The choice
 
-**Show** the ₹4,200 comparison. Point to the baseline and optimized cold degree-hours.
+**Show** Overview with the Delhi demo and ₹1,500 selected. Highlight the outdoor low, indoor low and recommended purchases.
 
-**Say** “If a family has forty-two hundred rupees to prepare one room for a cold night, should they spend it on curtains, draft protection, or the roof? The outdoor low alone cannot answer that question. Here, the order in which we spend changes the result.”
+**Say** “A cold night is coming. Should a family spend its limited budget on curtains, draft protection or the roof? Knowing the outdoor low doesn’t tell us how fast this room will cool, or where the money would make the most difference.”
 
-## 0:20–0:40 · The twin
+## 0:18–0:40 · One household
 
-**Show** Overview, click Load Demo Scenario, pause on the simulated label, then point at the cyan and amber lines.
+**Show** Start Assessment. Point to room dimensions, single glazing and high drafts. Leave the live weather box unchecked and click Run assessment.
 
-**Say** “I’m Piyush Bhor from Cryonexis. This is Thermal Twin AI. It builds a simplified digital model of one room. The dotted line shows outdoor conditions, cyan is the room today, and amber shows what the proposed improvements might change.”
+**Say** “I’m Piyush Bhor from Cryonexis. This is a synthetic Delhi household with three occupants, brick walls and a concrete roof. We can fetch a live forecast from Open-Meteo. Today I’m holding the weather constant so every spending decision faces exactly the same night.”
 
-## 0:40–1:15 · Inputs and overnight physics
+## 0:40–1:06 · Interactive thermal twin
 
-**Show** Start Assessment. Highlight the 4 × 3 m footprint, concrete roof, single glazing and high drafts. Leave forecast unchecked. Click Run assessment. Show the loss bars and scroll to sensitivity.
+**Show** Select Baseline and move Hour from 18:00 to 06:00. Switch to Optimized. Highlight the watt labels, W/K bars and before-and-after temperatures.
 
-**Say** “This synthetic Delhi room starts at nineteen degrees with three occupants. I can use a city forecast from Open-Meteo, but I’m keeping the same winter night for a repeatable test. Each hour, heat leaves through the walls, roof, glazing and air exchange. Occupants add heat. The room’s effective mass slows the change. We add up the temperature shortfall below eighteen degrees over time. That reference is adjustable. Here’s how the result changes if heat loss is twenty percent lower or higher.”
+**Say** “The color shows the magnitude of modeled heat flow. Watch the watts change through the roof, walls, windows and air leaks. The model balances these flows against heat from occupants and the room’s thermal mass. We add up how far and how long indoor temperatures fall below eighteen degrees. That’s an adjustable comparison benchmark.”
 
-## 1:15–1:55 · Optimization
+## 1:06–1:47 · What the budget buys
 
-**Show** Intervention Optimizer. Select ₹0, then ₹1,500. Drag the slider and use the ₹4,200 shortcut for precision. Pause over the comparison, then expand All feasible packages.
+**Show** Open Intervention Optimizer. Select ₹0, then ₹1,500. Drag the slider and finish with the ₹4,200 shortcut. Trace the stepped cost curve and the three strategy cards. Keep the reference at 18 °C.
 
-**Say** “At zero, there’s no purchase. With fifteen hundred rupees, seals and curtains fit. Now watch what happens when we increase the budget. At forty-two hundred, the optimizer tries nineteen feasible packages. It checks which items apply and rejects conflicts. It runs the heat model again for each combination because savings can overlap. Cheapest first buys curtains and leaves too little for roof work. Cryonexis chooses a door sweep, seals and roof lining. That costs four thousand fifty rupees, leaving one hundred fifty. Exposure falls to seventy-three point nine three degree-hours.”
+**Say** “With zero rupees the baseline stands. At fifteen hundred the model picks seals and curtains. Each step here is a spending threshold that unlocks a better result. At forty-two hundred we have nineteen feasible packages. Each gets its own simulation because products can overlap. Cheapest first buys curtains too early to afford the roof work. Our optimizer chooses a door sweep, window seals and roof lining for four thousand fifty rupees. Exposure drops from 83.42 to 73.93 degree-hours. That’s 9.49 avoided, with 150 rupees left.”
 
-## 1:55–2:25 · Cloud evidence
+## 1:47–2:18 · Signed Lambda invocation
 
-**Show if deployed** AWS Integration. Click Test AWS Connection once. Keep the actual verification time and returned cost visible. Switch to Lambda for the same inputs. Avoid showing the AWS console or identifiers.
+**Show** Open AWS Integration and click Test AWS Connection once. Wait for the actual timestamp, matched status and ₹4,050 response. Select Use Lambda for household changes with the same inputs. Show AWS Lambda as execution mode, then switch back to local.
 
-**Say only after success** “This control sends the room and twelve outdoor temperatures through a signed Boto3 call to a private AWS Lambda function. The function validates the inputs, runs the same physics and search, and returns the calculation. The app compares that response against its local computation. Here’s the verification time and the actual package returned for this room.”
+**Say** “Now I’m sending the same anonymous room inputs and twelve outdoor temperatures to our private AWS Lambda in Mumbai. Boto3 signs the request. The function runs the physics and package search and returns the calculations. The dashboard checks the complete response against the local solver. Here’s the actual verification time and the same package from Lambda.”
 
-**If blocked** Show the real unverified status, then the local handler test and package allowlist. Say “I’ve packaged the solver for private AWS Lambda execution and tested the handler locally. The cloud client checks every returned calculation before using it. I haven’t verified a live invocation. This demonstration uses local Python, including the exact same room simulation and budget search.” This fallback leaves the AWS evidence requirement open.
+If verification fails, pause recording and restore access. Never substitute a screenshot for a live success.
 
-## 2:25–2:50 · Impact and limits
+## 2:18–2:45 · Community and limits
 
-**Show** Community Impact at ₹6,000, then Reports with the selected household plan.
+**Show** Community Impact at ₹6,000. Point to allocated funding, the household bars and avoided degree-hours. End on Reports with the download options visible.
 
-**Say** “For this room, the plan avoids about nine and a half modeled degree-hours. For a community fund, we can compare packages across three fictional homes. The allocation needs a fairness review. These are estimates with illustrative prices. Our next step is to compare them with measured room temperatures and local quotes before anyone relies on them.”
+**Say** “A relief group can also compare spending across households. With six thousand rupees and three fictional homes, this allocation avoids about eighteen modeled degree-hours. The distribution still needs a fairness review. Our prices and building assumptions are illustrative. We need real indoor measurements and local quotes before anyone relies on these estimates. That’s Cryonexis.”
