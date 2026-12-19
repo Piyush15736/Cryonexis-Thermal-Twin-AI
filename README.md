@@ -1,0 +1,81 @@
+# Cryonexis — Thermal Twin AI
+
+**Predict the cold. Protect the vulnerable. Optimize every rupee.**
+
+Piyush Bhor · Team Cryonexis · Solo · AI for Social Good · AWS Winter Hacks 2026
+
+A weather forecast cannot tell a family which draft or insulation improvement to buy. Cryonexis estimates how one room cools overnight and tests affordable packages against that room's heat balance. A community view explores how a relief organization might distribute a shared fund across synthetic homes.
+
+![Dashboard with a synthetic Delhi night, budget slider and calculated plan](assets/overview.png)
+
+## Try it on Windows
+
+From the repository root in PowerShell, using Python 3.13 and no activation script:
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m streamlit run app.py --server.port 8501
+```
+
+Open [the local dashboard](http://127.0.0.1:8501). Use Ctrl+C to stop. Choose **Load Demo Scenario → Compare strategies → ₹4,200**. The default synthetic forecast works offline after installation. No AWS account is required for local use.
+
+## What changes with the budget?
+
+The Delhi demo has a 4 × 3 × 2.8 m brick room, concrete roof, 2.5 m² of single glazing, a loose door, high drafts, no added insulation, three occupants, a 19 °C start and an 18 °C comparison reference. Outdoor inputs run from 18:00 through 05:00 IST with a low of 4 °C. The end state is at 06:00.
+
+| Strategy | Cap | Spend | Minimum | Mean | Cold degree-hours |
+|---|---:|---:|---:|---:|---:|
+| Baseline | ₹4,200 | ₹0 | 6.29 °C | 11.09 °C | 83.42 |
+| Cheapest first | ₹4,200 | ₹1,800 | 6.65 °C | 11.53 °C | 78.11 |
+| Optimized | ₹4,200 | ₹4,050 | 6.97 °C | 11.88 °C | 73.93 |
+
+With ₹1,500 the solver picks window seals and curtains for ₹1,450. At ₹4,200 it tests 19 feasible packages and chooses a door sweep, window seals and professional roof lining. The reduction is **9.49 °C·h** from baseline. Greedy buys curtains early and cannot fit the roof work. Sometimes the two strategies tie. All figures are simulated and rounded independently.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Room and budget] --> S[Streamlit]
+  W[Open-Meteo or synthetic night] --> S
+  S --> L[Local Python engine]
+  S -->|Optional signed Boto3 invoke| F[Private Lambda]
+  F --> M[Same model and exhaustive search]
+  L --> M
+  M --> R[Charts, facts and reports]
+  L --> K[Community knapsack]
+```
+
+- **Assessment** supports six Indian cities, three presets and anonymous room inputs. [Open-Meteo](https://open-meteo.com/en/docs) supplies local forecast temperatures, humidity and wind with a labeled fallback.
+- **Twin** solves a first-order energy balance analytically for each hour. Heat flow depends on exposed area, fabric properties and air exchange. Internal gains and effective heat capacity slow cooling.
+- **Optimizer** enumerates applicable compatible subsets within budget. Each gets a fresh simulation. The lowest integrated temperature deficit wins, then the lowest spend. Inspect sensitivity at ±20% heat loss.
+- **Community** computes a multiple-choice knapsack over household packages. **Reports** exports CSV and printable HTML.
+- **AWS** includes a private Lambda package and a signed client that cross-checks returned calculations. Local handler and client contract tested. Deployment and real invocation remain unverified. Bedrock is optional and can only prioritize calculated facts. No Bedrock request was made during development.
+
+See [architecture](docs/architecture.md), [model and assumptions](docs/methodology.md) and [AWS deployment, permissions, costs and cleanup](docs/aws_deployment.md). Environment variables are listed in [.env.example](.env.example). Set them in the launching shell. The app does not load .env files. Keep credentials in AWS-managed profiles.
+
+## Verification
+
+```powershell
+.\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python -m pip check
+```
+
+24 tests passed on Windows with Python 3.13.17. Tests cover validation, analytic behavior, exhaustive comparisons, weather fallback, allocation, dashboard state, reports, handler and stubbed SDK responses. An additional live Delhi forecast check returned 12 hours. For optional browser QA with Edge and the server running, install Playwright separately and run the script below. It refreshes the dashboard screenshot.
+
+```powershell
+.\.venv\Scripts\python -m pip install playwright==1.66.1
+.\.venv\Scripts\python tests/browser_smoke.py
+```
+
+## Scope and next steps
+
+Experimental decision support. Costs and coefficients are illustrative. The reference is an analytical benchmark only. No measured building validation, medical guidance or emergency assessment is provided. Preserve ventilation, combustion air and exits. Have qualified installers review products and fire, moisture and structural risks. See [HSENI ventilation precautions](https://www.hseni.gov.uk/articles/managing-your-appliances).
+
+Next steps include consent-based temperature logging, regional installer quotes, multi-zone calibration and community-defined allocation constraints.
+
+## Credits and project materials
+
+Original code and vector artwork by Team Cryonexis with OpenAI Codex assistance for implementation, tests, design and writing. [MIT license](LICENSE) applies to project code and original artwork. Dependencies retain their own licenses, including Streamlit, Plotly.py, pandas, Requests, Boto3 and pytest. Forecast data by [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), subset to overnight hours. Synthetic home and weather examples are fictional.
+
+[Submission text](docs/submission_description.md) · [Recording script](docs/demo_script.md) · [Judging review and checklist](docs/checklist.md)
