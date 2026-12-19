@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 270" fill="none" stroke-linejoin="round">
+<defs>
+<linearGradient id="roof" x2="1" y2=".7"><stop stop-color="#246596"/><stop offset="1" stop-color="#102e52"/></linearGradient>
+<linearGradient id="floor" x2="1" y2=".2"><stop stop-color="#743b3a"/><stop offset="1" stop-color="#ffa84d"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#ffb15b" stop-opacity=".65"/><stop offset="1" stop-color="#ff953b" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="64" height="24" patternUnits="userSpaceOnUse"><path d="M0 0 64 24M0 24 64 0" stroke="#4bb5d6" opacity=".25"/></pattern>
+<pattern id="tiles" width="20" height="14" patternUnits="userSpaceOnUse" patternTransform="skewY(-20)"><path d="M0 0H20V14" stroke="#60c6ee" opacity=".35"/></pattern>
+</defs>
+<path fill="url(#grid)" d="M0 162 275 58 500 145 200 270Z"/>
+<g stroke="#65dff8" stroke-width="1.6">
+<path fill="#0e2945" d="M64 170 248 107 426 170 245 244Z"/>
+<path fill="#07192c" d="M64 170v9l181 74v-9zm181 74 181-74v9l-181 74z"/>
+<path fill="url(#roof)" d="M107 173V95l137 53v81z"/>
+<path fill="#0b2038" d="M244 229v-81l74-52 71-3v79z"/>
+<path fill="#522e32" d="M254 216v-66l63-58 63 10v66z" stroke="#ffbd67"/>
+<path fill="url(#floor)" d="M254 216v-66l39 14 87-32v36z" stroke="#ffbc73"/>
+<path fill="#614041" d="M254 150l39 14v37l-39 15z" stroke="#ffcb84"/>
+<path fill="url(#roof)" d="M90 97 175 24 319 72 234 153Z"/>
+<path fill="url(#tiles)" d="M90 97 175 24 319 72 234 153Z"/>
+<path fill="#163652" d="M234 153 319 72l85 25v8l-85-23-85 80z"/>
+<path d="M90 97v8l144 57v-9" fill="#133352"/>
+<path fill="#ffb454" stroke="#ffda8d" d="M126 127l33 13v29l-33-13zm55 21 34 13v30l-34-14z"/>
+<path stroke="#613d36" d="M142 134v29m56-8v29M126 141l33 13m22 8 34 14"/>
+<path fill="#204467" stroke="#ffce88" d="M319 117l39-13v32l-39 14zM338 111v32m-19-9 39-14"/>
+<ellipse cx="315" cy="173" rx="75" ry="52" fill="url(#light)" stroke="none"/>
+<path fill="#854631" stroke="#ffce88" d="M306 158l53-19v19l-53 20zM298 170l50-18 19 8-52 20zM298 170v13l17 8v-11zm17 10 52-20v11l-52 20z"/>
+<g stroke-width="2.5" stroke-linecap="round"><path d="M189 67V19m-6 7 6-7 6 7M233 82V36m-6 7 6-7 6 7M117 146l-53-20m4 9-4-9 10-4M387 134l51-18m-9-4 9 4-4 9"/>
+<path stroke="#ffb158" d="M280 141q-7-6 0-13t0-13m13 20q-7-6 0-13t0-13"/></g></g></svg>
