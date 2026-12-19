@@ -1,4 +1,7 @@
 import os
+from pathlib import Path
+from core.insights import frontier, percent
+from core.visuals import thermal_svg, summary, strategies, basket
 from datetime import datetime
 
 import pandas as pd
@@ -25,29 +28,7 @@ from core.weather import DEMO, IST, forecast
 st.set_page_config(
     page_title="Cryonexis · Thermal Twin AI", page_icon="assets/mark.svg", layout="wide"
 )
-st.html("""<style>
-.stApp{background:radial-gradient(ellipse at 80% 0%,#10263e,transparent 55%),#081321}
-[data-testid=stHeader]{background:transparent}
-[data-testid=stAppDeployButton]{display:none}
-button[kind=primary] p{color:#082036;font-weight:700}
-[data-testid=stSidebar] button[kind=primary] p{color:#6af0ff}
-.block-container{padding-top:2.8rem;max-width:1450px}
-[data-testid=stSidebar]{background:#0a192a;border-right:1px solid #1e354c}
-[data-testid=stSidebar] [data-testid=stSidebarContent]{padding-top:0}
-[data-testid=stSidebar] button{justify-content:flex-start;border:0;padding:.65rem .9rem}
-[data-testid=stSidebar] button[kind=secondary]{background:transparent;color:#c0d3e7}
-[data-testid=stSidebar] button:hover{background:#16354b;color:#51e2ee}
-[data-testid=stSidebar] button[kind=primary]{background:#13364b;color:#6af0ff}
-[data-testid=stMetric]{background:linear-gradient(115deg,#11273c,#0d2035);border:1px solid #233c54;border-radius:15px;padding:16px}
-[data-testid=stMetricLabel] p{color:#b7cce0}
-[data-testid=stMetricValue]{font-weight:600;letter-spacing:-1px;font-size:clamp(1.35rem,2.1vw,2rem)}
-h1,h2,h3{letter-spacing:-.035em}
-h1{font-size:clamp(1.8rem,3.4vw,3rem);line-height:1.1}
-[data-testid=stVerticalBlockBorderWrapper]{border-color:#253c52;border-radius:16px}
-.eyebrow{font-size:.75rem;letter-spacing:.16em;font-weight:700;color:#63ddea}
-.brand{display:flex;align-items:center;gap:10px;font-size:1.32rem;font-weight:750;letter-spacing:-.03em}
-.brand svg{width:42px}.warm{color:#ffb363;font-weight:650;font-size:1.25rem}
-</style>""")
+st.html(Path("assets/ui.css").read_text(encoding="utf8"))
 pages = [
     "Overview",
     "Household Assessment",
@@ -90,7 +71,7 @@ def load(i=0):
     s.page = 0
 
 
-@st.cache_data(ttl=1800, show_spinner=False)
+@st.cache_data(ttl=1800, show_spinner="Preparing hourly weather…")
 def weather(city, live, slot):
     return forecast(city, live)
 
@@ -111,6 +92,7 @@ def budget():
         0,
         max(10000, ((h["budget"] + 9999) // 10000) * 10000),
         key="cap",
+        label_visibility="hidden",
         format="₹%d",
         on_change=budget_change,
     )
@@ -149,7 +131,7 @@ def trajectory():
         annotation_text="Reference",
     )
     fig.update_layout(
-        height=340,
+        height=260,
         margin=dict(l=0, r=10, t=10, b=0),
         hovermode="x unified",
         template="plotly_dark",
@@ -184,30 +166,93 @@ def plan():
         st.caption("No affordable package improves this analytical score.")
 
 
-def comparison():
-    st.table(
-        pd.DataFrame(
-            [
-                {
-                    "Strategy": label,
-                    "Package": names(r["ids"]),
-                    "INR": r["cost"],
-                    "Min °C": round(r["minimum"], 2),
-                    "Mean °C": round(r["average"], 2),
-                    "Cold °C·h": round(r["cdh"], 2),
-                }
-                for label, r in [
-                    ("Baseline", base),
-                    ("Cheapest first", res["greedy"]),
-                    ("Cryonexis", best),
-                ]
-            ]
-        ).set_index("Strategy")
+def thermal(interactive=False):
+    worst = max(range(13), key=lambda t: base["temps"][t] - out[min(t, 11)])
+    if interactive:
+        scenario = st.segmented_control(
+            "Thermal layer",
+            ["Baseline", "Optimized"],
+            default="Optimized",
+            selection_mode="single",
+            required=True,
+        )
+        index = st.select_slider(
+            "Hour · IST",
+            options=list(range(13)),
+            value=worst,
+            format_func=lambda i: w["times"][i][-5:],
+        )
+    else:
+        index = worst
+        scenario = "Optimized"
+    active = base if scenario == "Baseline" else best
+    svg = thermal_svg(active, (base, best), out, index)
+    st.image(svg, width="stretch")
+    st.html('<div class="scale">Lower flow <i></i> Higher flow · |W|</div>')
+    if interactive:
+        st.html(
+            f"""<div class="purchase"><span>{w["times"][index][-5:]} · Baseline {base["temps"][index]:.2f} °C</span><b>Optimized {best["temps"][index]:.2f} °C</b></div>"""
+        )
+        st.caption(
+            "Modeled heat flow, not sensor data. Positive watts leave the room. At 06:00 the last outdoor value is held."
+        )
+    else:
+        st.caption(
+            f"Optimized room at {w['times'][index][-5:]} IST · peak baseline heat loss"
+        )
+
+
+def change_reference():
+    s.home = {**s.home, "reference": s.ref}
+
+
+def opportunity():
+    rows, winners = frontier(h, out)
+    x = [r["cost"] for r in winners]
+    y = [base["cdh"] - r["cdh"] for r in winners]
+    limit = max(rows[-1]["cost"], h["budget"], 1000)
+    fig = go.Figure()
+    fig.add_scatter(
+        x=[r["cost"] for r in rows],
+        y=[base["cdh"] - r["cdh"] for r in rows],
+        mode="markers",
+        marker=dict(color="#7494b7", size=8),
+        name="Packages",
+        text=[names(r["ids"]) for r in rows],
+        hovertemplate="%{text}<br>₹%{x:,} · %{y:.2f} °C·h avoided<extra></extra>",
     )
-
-
-def schematic():
-    st.image("assets/twin.svg", width="stretch")
+    fig.add_scatter(
+        x=x + [limit],
+        y=y + [y[-1]],
+        mode="lines",
+        line=dict(shape="hv", color="#59e2ee", width=2),
+        name="Best by budget",
+        hovertemplate="₹%{x:,} cap · %{y:.2f} °C·h<extra></extra>",
+    )
+    fig.add_vline(x=h["budget"], line_dash="dot", line_color="#ffb866")
+    fig.add_scatter(
+        x=[cost],
+        y=[gain],
+        mode="markers",
+        name="Selected",
+        marker=dict(size=13, color="#ffb866", symbol="diamond"),
+        hovertemplate="₹%{x:,} spent · %{y:.2f} °C·h<extra></extra>",
+    )
+    fig.update_layout(
+        height=285,
+        margin=dict(l=0, r=12, t=12, b=0),
+        template="plotly_dark",
+        xaxis=dict(title="Budget or spend (₹)", gridcolor="#223c51"),
+        yaxis=dict(title="Avoided °C·h", gridcolor="#223c51"),
+        legend=dict(orientation="h", y=-0.25),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font_color="#c3d8ed",
+    )
+    st.plotly_chart(fig, theme=None, config={"displayModeBar": False})
+    st.caption(
+        f"{len(res['alternatives'])} feasible at your cap · {len(rows)} across all costs. Dotted line marks your cap. Local sensitivity analysis."
+    )
 
 
 h = s.home
@@ -217,7 +262,8 @@ out = w["outdoor"]
 run_key = (tuple(h.items()), tuple(out))
 if s.cloud and s.get("remote_key") != run_key:
     try:
-        s.remote = invoke(h, out)
+        with st.spinner("Verifying Lambda output…"):
+            s.remote = invoke(h, out)
         s.remote_key = run_key
         s.verified = now.strftime("%d %b %Y · %H:%M IST")
     except Exception:
@@ -249,66 +295,95 @@ with st.sidebar:
             args=(i,),
         )
     st.divider()
-    st.caption("ACTIVE HOUSEHOLD")
+    st.button(
+        "Start Assessment",
+        on_click=go_to,
+        args=(1,),
+        icon=":material/add_home:",
+        width="stretch",
+    )
+    st.button(
+        "Load Demo Scenario",
+        on_click=load,
+        icon=":material/restart_alt:",
+        width="stretch",
+    )
+    st.divider()
+    st.html('<div class="eyebrow">Active household</div>')
     st.write(
         f"**{s.profile}**  \n{h['length']:g} × {h['width']:g} m · {h['people']} occupants"
     )
-    st.caption(
-        f"{mode} · "
-        + ("Lambda verified " + s.verified if s.get("verified") else "AWS unverified")
-    )
+    st.caption(f"{h['wall']} · {h['roof']} · {h['draft']} drafts")
     st.caption("Cryonexis  /  Piyush Bhor")
 
-st.html(
-    f'<div class="eyebrow">{h["city"].upper()} &nbsp; / &nbsp; {w["times"][0][:10]} &nbsp; / &nbsp; 18:00 – 06:00 IST</div>'
+context = (
+    "Community sample"
+    if s.page == 4
+    else h["city"] + " · " + w["times"][0][:10] + " · 18:00 – 06:00 IST"
 )
-if "unavailable" in w["source"]:
+heading = "Overnight outlook" if s.page == 0 else pages[s.page]
+weather_label = (
+    "Simulated · shared night"
+    if s.page == 4
+    else ("Live · Open-Meteo" if w["source"].startswith("Open") else w["source"])
+)
+compute = "Local allocation" if s.page == 4 else mode
+status = (
+    "Lambda verified"
+    if s.get("test_ok")
+    else "Lambda check failed"
+    if s.get("test_ok") is False
+    else "Lambda untested this session"
+)
+st.html(f"""<div class="headline"><div><div class="eyebrow">{context}</div><b>{heading}</b></div>
+<div class="status"><span class="{"demo" if "Simulated" in weather_label else "online"}">{weather_label}</span>
+<span class="{"online" if compute == "AWS Lambda" else ""}">{compute}</span>
+<span class="{"online" if s.get("test_ok") else "demo"}">{status}</span></div></div>""")
+if "unavailable" in w["source"] and s.page != 4:
     st.warning("Forecast unavailable. Using simulated winter data.")
-if s.page != 0:
-    st.title(pages[s.page])
-    st.caption(f"{s.profile}  ·  {w['source']}  ·  {mode} household run")
 if s.page == 0:
-    left, right = st.columns([1.55, 1], vertical_alignment="center")
-    with left:
-        st.title("Overnight cold exposure")
-        st.write("Predict the cold. Protect the vulnerable. Optimize every rupee.")
-        st.caption(
-            "Estimate indoor temperatures and find the home improvements that reduce cold exposure most within budget."
+    st.html(summary(base, best, out, res["sensitivity"]))
+    a, b = st.columns([1.25, 1])
+    with a, st.container(border=True, key="panelhouse"):
+        st.subheader(
+            "Thermal twin",
+            help="Hourly heat flow through each component equals conductance multiplied by the indoor–outdoor temperature difference.",
         )
-        actions = st.columns(2)
-        actions[0].button(
-            "Start Assessment",
+        thermal()
+    with b, st.container(border=True, key="panelbudget"):
+        st.subheader(
+            "Intervention budget",
+            help="Choose a maximum spend. We rerun the model for each compatible package within your limit.",
+        )
+        budget()
+        st.html(
+            f'<div class="eyebrow">Best of {len(res["alternatives"])} feasible packages</div>'
+            + basket(best, h["budget"])
+        )
+        st.button(
+            "Compare strategies",
             type="primary",
             on_click=go_to,
-            args=(1,),
+            args=(3,),
             width="stretch",
+            icon=":material/tune:",
         )
-        actions[1].button("Load Demo Scenario", on_click=load, width="stretch")
-    with right:
-        schematic()
-    st.markdown(
-        f"**{w['source']}** &nbsp; · &nbsp; {mode} simulation &nbsp; · &nbsp; {h['wall']} walls / {h['roof'].lower()} roof / {h['draft'].lower()} drafts"
-    )
-    metrics(
-        ("Outdoor low", f"{min(out):.1f} °C"),
-        ("Indoor low", f"{base['minimum']:.2f} °C"),
-        ("Baseline cold", f"{base['cdh']:.2f} °C·h"),
-        ("With plan", f"{best['cdh']:.2f} °C·h"),
-    )
-    left, right = st.columns([1.65, 1])
-    with left, st.container(border=True):
-        st.subheader("Overnight temperatures")
+    st.html(strategies(res))
+    with st.container(border=True, key="panelcurve"):
+        st.subheader(
+            "Overnight temperatures",
+            help="Degree-hours add up the hourly shortfall below your reference. This is an analytical comparison only.",
+        )
         trajectory()
-    with right, st.container(border=True):
-        budget()
-        plan()
-        st.button("Compare strategies", on_click=go_to, args=(3,), width="stretch")
     if s.live and w["humidity"] is not None:
         st.caption(
             f"18:00 humidity {w['humidity']}% · wind {w['wind'] if w['wind'] is not None else '—'} km/h"
         )
+    st.caption(
+        "Compare a single room over one winter night. The sensitivity range scales heat loss by ±20%."
+    )
 elif s.page == 1:
-    st.write("Start with a synthetic home or adjust the current room.")
+    st.html('<div class="eyebrow">Quick start · synthetic rooms</div>')
     for i, c in enumerate(st.columns(3)):
         item = HOMES[i]
         c.button(
@@ -339,7 +414,16 @@ elif s.page == 1:
             for col, k in zip(st.columns(3), group):
                 if k in OPTIONS:
                     opts = list(OPTIONS[k])
-                    new[k] = col.selectbox(k.title(), opts, index=opts.index(h[k]))
+                    new[k] = col.selectbox(
+                        k.title(),
+                        opts,
+                        index=opts.index(h[k]),
+                        help={
+                            "draft": "Air changes per hour. Low 0.6, medium 1.2, high 2.4.",
+                            "glazing": "Window construction changes the rate of conductive loss.",
+                            "insulation": "Adjusts heat transfer through walls and roof.",
+                        }.get(k),
+                    )
                 else:
                     lo, hi = LIMITS[k]
                     new[k] = col.number_input(
@@ -348,6 +432,10 @@ elif s.page == 1:
                         hi,
                         type(lo)(h[k]),
                         step=1 if type(lo) == int else 0.1,
+                        help={
+                            "reference": "Analytical comparison benchmark only.",
+                            "initial": "Indoor temperature at 18:00 IST.",
+                        }.get(k),
                     )
         live = st.checkbox(
             "Use Open-Meteo for the next overnight forecast", value=s.live
@@ -364,24 +452,27 @@ elif s.page == 1:
                 s.page = 2
                 st.rerun()
 elif s.page == 2:
-    a, b = st.columns([1, 1.3], vertical_alignment="center")
-    with a:
-        schematic()
-    with b:
-        st.subheader("Heat loss by component")
-        st.caption(
-            "Conductance in W/K · heat lost per degree of indoor–outdoor difference"
+    a, b = st.columns([1.25, 1])
+    with a, st.container(border=True, key="panelhour"):
+        thermal(True)
+    with b, st.container(border=True, key="panelcompare"):
+        st.subheader(
+            "Heat loss by component",
+            help="W/K is watts of heat flow per degree of temperature difference.",
         )
+        st.caption("Conductance · W/K")
         st.bar_chart(
             pd.DataFrame({"Baseline": base["losses"], "With plan": best["losses"]}),
             stack=False,
             color=["#52dff0", "#ffaf54"],
-            height=235,
+            height=230,
             horizontal=True,
         )
-    plan()
+        st.subheader("Change spending limit")
+        budget()
+        st.write(f"**{names(best['ids'])}** · ₹{cost:,}")
+    st.html(strategies(res))
     trajectory()
-    comparison()
     st.subheader("Sensitivity to heat loss")
     st.table(
         pd.DataFrame(
@@ -394,18 +485,41 @@ elif s.page == 2:
     st.caption(ASSUMPTIONS)
     st.button("Adjust budget", on_click=go_to, args=(3,))
 elif s.page == 3:
+    control, ref = st.columns([3, 1], vertical_alignment="center")
+    with control:
+        st.caption("Spending limit · INR")
+        budget()
+    with ref:
+        s.setdefault("ref", float(h["reference"]))
+        st.number_input(
+            "Reference (°C)",
+            10.0,
+            25.0,
+            step=0.5,
+            key="ref",
+            on_change=change_reference,
+            help="Analytical benchmark for accumulating degree-hours. No medical interpretation.",
+        )
     for column, amount in zip(st.columns(4), (0, 1500, 4200, 8000)):
-        column.button(f"₹{amount:,}", on_click=set_budget, args=(amount,), width="stretch")
-    budget()
+        column.button(
+            f"₹{amount:,}", on_click=set_budget, args=(amount,), width="stretch"
+        )
     metrics(
         ("Plan cost", f"₹{cost:,}"),
         ("Minimum", f"{best['minimum']:.2f} °C"),
         ("Cold avoided", f"{gain:.2f} °C·h"),
         ("°C·h per ₹", f"{gain / cost:.5f}" if cost else "—"),
     )
-    with st.container(border=True):
+    st.html(strategies(res))
+    a, b = st.columns([1.65, 1])
+    with a, st.container(border=True, key="panelopportunity"):
+        st.subheader(
+            "Cost and thermal benefit",
+            help="Each step marks the cheapest budget that unlocks a better outcome.",
+        )
+        opportunity()
+    with b, st.container(border=True, key="panelrecommend"):
         plan()
-    comparison()
     worst = max(base["losses"], key=base["losses"].get)
     lower = h["budget"] // 2
     other = solve(dict(h, budget=lower), out)["best"]
@@ -449,7 +563,9 @@ elif s.page == 3:
             )
             st.caption(item["note"])
 elif s.page == 4:
-    st.info("Synthetic households · same simulated winter night · local allocation")
+    st.caption(
+        "Synthetic households · same simulated winter night · individual spending limits replaced by one shared fund"
+    )
     pool = st.slider("Shared funding · INR", 0, 30000, 6000, 50)
     spent, total, rows = allocate(HOMES, DEMO, pool)
     metrics(
@@ -469,8 +585,24 @@ elif s.page == 4:
             for i, (r, g) in enumerate(rows)
         ]
     ).set_index("Home")
-    st.table(table)
-    st.bar_chart(table["Avoided °C·h"], color="#ffaf54")
+    after = sum(r["cdh"] for r, _ in rows)
+    before = after + total
+    a, b = st.columns([1, 1.4])
+    with a, st.container(border=True, key="panelpool"):
+        st.subheader("Shared fund")
+        st.progress(
+            spent / pool if pool else 0.0,
+            text=f"₹{spent:,} allocated · ₹{pool - spent:,} remaining",
+        )
+        st.subheader("Aggregate cold exposure")
+        st.html(f'<div class="warm">{before:.2f} → {after:.2f} °C·h</div>')
+        st.caption(f"{percent(before, after):.1f}% reduction across {len(rows)} homes")
+    with b, st.container(border=True, key="panelhomes"):
+        st.subheader("Exposure avoided by household · °C·h")
+        st.bar_chart(
+            table["Avoided °C·h"], color="#ffaf54", height=170, horizontal=True
+        )
+    st.dataframe(table, width="stretch")
     st.write(
         "Multiple-choice knapsack compares one package per home, including no action, to maximize total avoided degree-hours. Equal totals favor lower spend. A shared pool replaces individual caps."
     )
@@ -478,12 +610,38 @@ elif s.page == 4:
         "This can exclude expensive homes. It gives no priority for household size, vulnerability or geography. Review allocation with community representatives before use."
     )
 elif s.page == 5:
-    st.subheader("Private compute")
+    st.html('<div class="eyebrow">Private compute · Mumbai</div>')
+    metrics(
+        ("Execution", mode),
+        ("Region", "ap-south-1"),
+        (
+            "Verification",
+            "Matched"
+            if s.get("test_ok")
+            else "Pending"
+            if "test_ok" not in s
+            else "Failed",
+        ),
+    )
     st.code(
         "Streamlit → Boto3 / signed Invoke → Lambda → simulation + optimizer\n          ↳ local Python engine → cross-check or fallback"
     )
-    st.write("Current household execution **" + mode + "**")
-    st.write("Last verified invocation", s.get("verified", "None this session"))
+
+    if s.get("remote"):
+        rr = s.remote["best"]
+        with st.container(border=True, key="panelresult"):
+            st.html(
+                f'<div class="eyebrow">Last verified response · {s.verified}</div><div class="warm">{names(rr["ids"])}</div>'
+            )
+            st.write(
+                f"₹{rr['cost']:,} proposed · {rr['cdh']:.3f} °C·h · {rr['minimum']:.2f} °C minimum · {len(s.remote['alternatives'])} packages"
+            )
+            if s.remote_key != run_key:
+                st.caption(
+                    "This result belongs to earlier inputs. Test again to verify the current household."
+                )
+    else:
+        st.caption("No signed invocation in this browser session.")
     st.caption(
         "Bedrock · "
         + (
@@ -497,7 +655,8 @@ elif s.page == 5:
     )
     if st.button("Test AWS Connection", type="primary"):
         try:
-            answer = invoke(h, out)
+            with st.spinner("Calling Lambda and comparing results…"):
+                answer = invoke(h, out)
             s.remote, s.remote_key = answer, run_key
             s.verified = datetime.now(IST).strftime("%d %b %Y · %H:%M:%S IST")
             s.test_ok = True
@@ -509,11 +668,6 @@ elif s.page == 5:
         st.error(
             "Verification failed. Check login, region, function name and InvokeFunction permission. Local mode active."
         )
-    if s.get("remote"):
-        rr = s.remote["best"]
-        st.write(
-            f"Last verified output · {names(rr['ids'])} · ₹{rr['cost']} · {rr['cdh']:.3f} °C·h"
-        )
     if s.get("test_ok"):
         if st.button(
             "Switch to local" if s.cloud else "Use Lambda for household changes"
@@ -521,8 +675,12 @@ elif s.page == 5:
             s.cloud = not s.cloud
             st.rerun()
 elif s.page == 6:
-    plan()
-    comparison()
+    st.html(strategies(res))
+    with st.container(border=True, key="panelreport"):
+        plan()
+        st.caption(
+            "Includes the room description, hourly timeline, uncertainty, assumptions and installation guidance."
+        )
     csv, html = report(h, w, res, mode)
     c1, c2 = st.columns(2)
     c1.download_button(
@@ -534,23 +692,40 @@ elif s.page == 6:
     st.caption("Open the HTML in a browser to print or save as PDF.")
 else:
     st.write("Cryonexis · Piyush Bhor · Solo entry · AI for Social Good")
-    st.write(ASSUMPTIONS)
-    st.latex(r"C\,dT/dt = H(T_{out}-T)+65N")
-    st.write(
-        "The engine solves each hour analytically. H sums area × U and air exchange. Trapezoidal integration of hourly deficits gives cold degree-hours."
+    metrics(
+        ("Thermal capacity", f"{base['capacity'] / 1e6:.2f} MJ/K"),
+        ("Baseline conductance", f"{sum(base['losses'].values()):.1f} W/K"),
+        ("Internal gains", f"{65 * h['people']} W"),
     )
-    st.json(
-        {
-            "Wall U (W/m²K)": WALL,
-            "Roof U": ROOF,
-            "Window U": GLASS,
-            "Wall and roof multiplier": INS,
-            "Air changes per hour": ACH,
-            "Loose door extra ACH": 0.5,
-            "Room capacity J/K": base["capacity"],
-        },
-        expanded=True,
-    )
+    left, right = st.columns(2)
+    with left, st.container(border=True, key="panelbalance"):
+        st.subheader("Single-zone energy balance")
+        st.latex(r"C\,dT/dt = H(T_{out}-T)+65N")
+        st.write(
+            "C is effective thermal capacity. H combines material and air losses. N is occupancy. We solve each hourly interval analytically."
+        )
+        st.caption(ASSUMPTIONS)
+    with right, st.container(border=True, key="panelobjective"):
+        st.subheader("Budget objective")
+        st.latex(r"\min_{S:\,\mathrm{cost}(S)\le B}\int (T_{ref}-T_S(t))_+\,dt")
+        st.write(
+            f"One hour at 1 °C below the {h['reference']:g} °C reference adds 1 °C·h. The model sums these deficits using the trapezoidal rule."
+        )
+        st.caption(
+            "Every eligible package gets a fresh simulation. The lower cost wins a tie. Window seals and film compete for the same frame space."
+        )
+    with st.expander("Engineering assumptions and coefficients"):
+        for label, group in [
+            ("Wall U · W/m²K", WALL),
+            ("Roof U · W/m²K", ROOF),
+            ("Glazing U · W/m²K", GLASS),
+            ("Insulation multiplier", INS),
+            ("Air changes per hour", ACH),
+        ]:
+            st.write(
+                f"**{label}**  ·  " + "  /  ".join(f"{k} {v}" for k, v in group.items())
+            )
+        st.caption("Loose doors add 0.5 air changes per hour.")
     st.write(
         "All model values and product prices are illustrative. Humidity and wind are contextual only. No sensor calibration or field validation."
     )
