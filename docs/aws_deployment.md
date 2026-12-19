@@ -2,7 +2,9 @@
 
 On 19 December 2026 the project deployed one Python 3.13 Lambda in Mumbai and verified its output through both the signed SDK client and the running Streamlit dashboard. The deployment reused the existing execution role. No IAM grants or public endpoints were added. The browser starts locally and displays the verification state of its current session.
 
-![Actual dashboard response](../assets/aws.png)
+![Earlier verified Lambda response before the light interface redesign](../assets/aws-verified.png)
+
+The [redesigned verification page](../assets/aws.png) starts with no invocation in the current session. The redesign did not change cloud configuration or initiate new AWS requests.
 
 ## Run locally or verify an existing deployment
 

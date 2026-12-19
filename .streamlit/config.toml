@@ -1,12 +1,17 @@
 [theme]
-base="dark"
-primaryColor="#43d9ed"
-backgroundColor="#081321"
-secondaryBackgroundColor="#102338"
-textColor="#edf6ff"
+base="light"
+primaryColor="#1c526c"
+backgroundColor="#ffffff"
+secondaryBackgroundColor="#f0f5f8"
+textColor="#172830"
 font="sans serif"
+[theme.sidebar]
+backgroundColor="#14232c"
+secondaryBackgroundColor="#213640"
+textColor="#f2f7fa"
 [browser]
 gatherUsageStats=false
 [server]
+enableStaticServing=true
 address="127.0.0.1"
 headless=true

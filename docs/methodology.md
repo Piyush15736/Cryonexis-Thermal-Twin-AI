@@ -30,9 +30,9 @@ The exponential keeps each step between its start and equilibrium. Compute the a
 
 ## Interpreting the twin
 
-At a selected time, component heat flow in watts is H_component × (T_indoor − T_outdoor). Positive means outward. The displayed net is the sum of envelope and air flows, before occupant gains. A rising indoor temperature can increase the flow through unchanged surfaces. Compare the W/K bars to see changes in conductance alone. The 06:00 display holds the final outdoor forcing for that endpoint. The overview shows the hour with the greatest baseline indoor minus outdoor difference.
+At a selected time, component heat flow in watts is H_component × (T_indoor − T_outdoor). Positive means outward. The displayed net is the sum of envelope and air flows, before occupant gains. A rising indoor temperature can increase the flow through unchanged surfaces. Compare the W/K bars to see changes in conductance alone. The 06:00 display holds the final outdoor forcing for that endpoint. The overview starts at 18:00 and shares the selected hour and layer with the detailed twin. The house is a fixed illustration. Its dimensions, finish and furnishings are not a reconstruction of the entered room.
 
-Colors interpolate from blue to amber by absolute watts, scaled to the maximum component magnitude across both runs and all hours with a 1 W floor. This is a modeled schematic. It contains no camera or sensor measurements. The budget curve sorts packages by spend and retains each newly attainable minimum deficit. Percentage reduction is undefined for a zero baseline, which gets a text label instead.
+Colors interpolate from ice blue to thermal orange by absolute watts, scaled to the maximum component magnitude across both runs and all hours with a 1 W floor. This is a modeled schematic. It contains no camera or sensor measurements. The budget curve sorts packages by spend and retains each newly attainable minimum deficit. Percentage reduction is undefined for a zero baseline, which gets a text label instead.
 
 ## Search and safety
 
