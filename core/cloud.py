@@ -8,10 +8,16 @@ from botocore.config import Config
 from .optimizer import solve
 
 
+PROFILE = "cryonexis"
+REGION = "ap-south-1"
+FUNCTION = "cryonexis-thermal-twin"
+ROLE = "cryonexis-lambda-execution"
+
+
 def client(service):
-    return boto3.client(
+    return boto3.Session(profile_name=PROFILE, region_name=REGION).client(
         service,
-        region_name=os.getenv("AWS_DEFAULT_REGION", "ap-south-1"),
+        region_name=REGION,
         config=Config(
             connect_timeout=4, read_timeout=10, retries={"total_max_attempts": 1}
         ),
@@ -39,7 +45,7 @@ def matches(actual, expected):
 
 
 def invoke(home, outdoor):
-    name = os.environ.get("CRYONEXIS_FUNCTION") or "cryonexis-thermal-twin"
+    name = FUNCTION
     response = client("lambda").invoke(
         FunctionName=name,
         InvocationType="RequestResponse",
