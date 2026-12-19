@@ -1,0 +1,53 @@
+[
+  {
+    "city": "Delhi",
+    "length": 4,
+    "width": 3,
+    "height": 2.8,
+    "wall": "Brick",
+    "roof": "Concrete",
+    "window": 2.5,
+    "glazing": "Single",
+    "door": "Loose",
+    "insulation": "None",
+    "draft": "High",
+    "initial": 19,
+    "people": 3,
+    "budget": 1500,
+    "reference": 18
+  },
+  {
+    "city": "Jaipur",
+    "length": 5,
+    "width": 4,
+    "height": 3,
+    "wall": "Stone",
+    "roof": "Sheet metal",
+    "window": 3,
+    "glazing": "Single",
+    "door": "Fitted",
+    "insulation": "Partial",
+    "draft": "Medium",
+    "initial": 20,
+    "people": 4,
+    "budget": 2500,
+    "reference": 18
+  },
+  {
+    "city": "Shimla",
+    "length": 4,
+    "width": 4,
+    "height": 3,
+    "wall": "Block",
+    "roof": "Concrete",
+    "window": 2,
+    "glazing": "Double",
+    "door": "Loose",
+    "insulation": "Partial",
+    "draft": "Low",
+    "initial": 17,
+    "people": 2,
+    "budget": 4500,
+    "reference": 18
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Door sweep",
+    "cost": 350,
+    "target": "Air",
+    "factor": 0.78,
+    "condition": "Loose door",
+    "note": "Have a fitter check clearances and required air supply."
+  },
+  {
+    "name": "Window seals",
+    "cost": 500,
+    "target": "Air",
+    "factor": 0.72,
+    "condition": "Drafty window",
+    "note": "Weatherstrip unintended gaps only. Keep vents and escape routes clear."
+  },
+  {
+    "name": "Window film",
+    "cost": 650,
+    "target": "Windows",
+    "factor": 0.72,
+    "condition": "Single glazing",
+    "note": "Check pane compatibility. Preserve opening and egress."
+  },
+  {
+    "name": "Thermal curtains",
+    "cost": 950,
+    "target": "Windows",
+    "factor": 0.62,
+    "condition": "Any window",
+    "note": "Keep fabric clear of heaters, flames and vents."
+  },
+  {
+    "name": "Roof lining",
+    "cost": 3200,
+    "target": "Roof",
+    "factor": 0.52,
+    "condition": "Unfinished insulation",
+    "note": "Professional installation after moisture, fire and load checks."
+  },
+  {
+    "name": "Wall insulation",
+    "cost": 4800,
+    "target": "Walls",
+    "factor": 0.58,
+    "condition": "Unfinished insulation",
+    "note": "Professional assessment of damp, fire safety and ventilation required."
+  }
+]

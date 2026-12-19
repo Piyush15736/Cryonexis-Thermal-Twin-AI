@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.log
+.env*
+!.env.example
+.aws/
+.streamlit/secrets.toml
+*.pem
+*.key
+*.zip
+.aws-sam/
+credentials
+*.local
+*.tfstate*
+*.pyc
+.vscode/
