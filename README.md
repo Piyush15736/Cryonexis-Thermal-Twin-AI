@@ -6,7 +6,11 @@ Piyush Bhor · Team Cryonexis · Solo · AI for Social Good · AWS Winter Hacks 
 
 A weather forecast cannot tell a family which draft or insulation improvement to buy. Cryonexis estimates how one room cools overnight and tests affordable packages against that room's heat balance. A community view explores how a relief organization might distribute a shared fund across synthetic homes.
 
-**Verified on AWS** · Private Lambda in Mumbai · 33 passing tests · Local Streamlit interface
+[Open Cryonexis on Posit Connect Cloud](https://01a293a7-47c7-f1f8-5540-0a26f6525171.share.connect.posit.cloud/)
+
+The public app runs the Python model on Posit without signing in. AWS invocation is disabled. The AWS page shows archived verification evidence.
+
+**Verified on AWS** · Private Lambda in Mumbai · 34 passing tests · Local Streamlit interface
 
 ![Dashboard with a synthetic Delhi night, budget slider and calculated plan](assets/overview.png)
 
@@ -17,7 +21,7 @@ From the repository root in PowerShell, using Python 3.13 and no activation scri
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m streamlit run app.py --server.port 8501
+.\.venv\Scripts\python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 Open [the local dashboard](http://127.0.0.1:8501). Use Ctrl+C to stop. Choose **Load Demo Scenario → Compare strategies → ₹4,200**. The default synthetic forecast works offline after installation. No AWS account is required for local use.
@@ -74,7 +78,7 @@ See [architecture](docs/architecture.md), [model and assumptions](docs/methodolo
 
 The [earlier signed verification screenshot](assets/aws-verified.png) records the genuine Lambda result in the previous interface. The frontend redesign used local calculations and stubbed cloud tests with no new AWS invocations.
 
-The local UI starts without invoking AWS. Invocations may incur costs. In an authorized environment, open AWS Integration and use Test AWS Connection. New sessions show their own verification state. The existing role and named profile are described in the deployment guide. Public code does not include AWS access.
+The local UI starts without invoking AWS. Invocations may incur costs. For an authorized private session with approved AWS costs, set `$env:CRYONEXIS_PRIVATE_AWS="1"` in PowerShell before starting the local server. Keep this setting unset on public deployments. In the private session, open AWS Integration and use Test AWS Connection. New sessions show their own verification state. The existing role and named profile are described in the deployment guide. Public code does not include AWS access.
 
 ![Community allocation](assets/community.png)
 
@@ -87,7 +91,7 @@ The local UI starts without invoking AWS. Invocations may incur costs. In an aut
 .\.venv\Scripts\python -m pip check
 ```
 
-33 tests passed on Windows with Python 3.13.17. Tests cover validation, analytic behavior, exhaustive comparisons, weather fallback, allocation, dashboard state, reports, handler and stubbed SDK responses, all sensitivity breakpoints, hourly heat-flow rendering, form validation, guided steps, budget previews, accessible heat-flow labels and cloud failover. An additional live Delhi forecast check returned 12 hours. For optional browser QA with Edge and the server running, install Playwright separately and run the script below. It exercises the two thermal layers, guided workflow, downloads, mobile layout and local font loading, then refreshes the dashboard screenshot.
+34 tests passed on Windows with Python 3.13.17. Tests cover validation, analytic behavior, exhaustive comparisons, weather fallback, allocation, dashboard state, reports, handler and stubbed SDK responses, all sensitivity breakpoints, hourly heat-flow rendering, form validation, guided steps, budget previews, accessible heat-flow labels and cloud failover. An additional live Delhi forecast check returned 12 hours. For optional browser QA with Edge and the server running, install Playwright separately and run the script below. It exercises the two thermal layers, guided workflow, downloads, mobile layout and local font loading, then refreshes the dashboard screenshot.
 
 ```powershell
 .\.venv\Scripts\python -m pip install playwright==1.66.1
