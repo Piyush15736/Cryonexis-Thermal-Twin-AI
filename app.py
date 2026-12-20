@@ -8,7 +8,6 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from core.cloud import invoke, order_facts
 from core.model import (
     ACH,
     GLASS,
@@ -24,6 +23,12 @@ from core.model import (
 from core.optimizer import allocate, solve
 from core.report import ASSUMPTIONS, NOTICE, names, report
 from core.weather import DEMO, IST, forecast
+
+# Only a private operator can opt in at process startup. No browser input
+# (including query parameters and session state) selects this capability.
+PRIVATE_AWS = os.environ.get("CRYONEXIS_PRIVATE_AWS") == "1"
+if PRIVATE_AWS:
+    from core.cloud import invoke, order_facts
 
 st.set_page_config(
     page_title="Cryonexis · Thermal Twin AI", page_icon="static/mark.svg", layout="wide"
@@ -54,6 +59,10 @@ s.setdefault("page", 0)
 s.setdefault("home", HOMES[0].copy())
 s.setdefault("live", False)
 s.setdefault("cloud", False)
+if not PRIVATE_AWS:
+    s.cloud = False
+    for key in ("test_ok", "remote", "remote_key", "verified"):
+        s.pop(key, None)
 s.setdefault("profile", "Demo · Delhi")
 s.setdefault("revision", 0)
 
@@ -338,7 +347,7 @@ now = datetime.now(IST)
 w = weather(h["city"], s.live, (now.date(), now.hour >= 18))
 out = w["outdoor"]
 run_key = (tuple(h.items()), tuple(out))
-if s.cloud and s.get("remote_key") != run_key:
+if PRIVATE_AWS and s.cloud and s.get("remote_key") != run_key:
     try:
         with st.spinner("Verifying Lambda output…"):
             s.remote = invoke(h, out)
@@ -661,7 +670,7 @@ elif s.page == 3:
         f"Each degree below {h['reference']:g} °C for one hour adds one degree-hour. This benchmark is for comparison only.",
     ]
     source = "Local explanation engine"
-    if os.getenv("CRYONEXIS_BEDROCK_MODEL") and st.button(
+    if PRIVATE_AWS and os.getenv("CRYONEXIS_BEDROCK_MODEL") and st.button(
         "Prioritize facts with Bedrock · may incur charges"
     ):
         try:
@@ -765,6 +774,21 @@ elif s.page == 4:
     st.caption(
         "This can exclude expensive homes. It gives no priority for household size, vulnerability or geography. Review allocation with community representatives before use."
     )
+elif s.page == 5 and not PRIVATE_AWS:
+    st.subheader("Private Lambda integration")
+    st.write(
+        "This demo runs the thermal model and optimizer in Python on the Streamlit server. "
+        "AWS requests are disabled for visitors."
+    )
+    st.html("""<div class="route"><section><span>01 · INPUT</span><strong>Room + forecast</strong></section><i>→</i>
+      <section><span>02 · LOCAL PYTHON</span><strong>Simulation & search</strong></section><i>→</i>
+      <section><span>03 · OUTPUT</span><strong>Plan + report</strong></section></div>""")
+    st.subheader("Archived verification · 19 December 2026")
+    st.caption(
+        "Before the redesign, a signed Lambda invocation in Mumbai matched the local result. "
+        "The image below shows that earlier test, not the current session."
+    )
+    st.image("assets/aws-verified.png", width="stretch")
 elif s.page == 5:
     metrics(
         ("Execution", mode),

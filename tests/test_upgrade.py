@@ -80,6 +80,7 @@ def test_form_and_presets():
 
 
 def test_cloud_session_and_fallback(monkeypatch):
+    monkeypatch.setenv("CRYONEXIS_PRIVATE_AWS", "1")
     calls = []
 
     def stub(h, out):
@@ -102,3 +103,24 @@ def test_cloud_session_and_fallback(monkeypatch):
     click(app, "AWS Integration")
     click(app, "Test AWS Connection")
     assert app.error and not app.session_state.cloud
+
+
+def test_public_session_cannot_enable_aws(monkeypatch):
+    monkeypatch.delenv("CRYONEXIS_PRIVATE_AWS", raising=False)
+    monkeypatch.setenv("CRYONEXIS_BEDROCK_MODEL", "unused")
+    calls = []
+    monkeypatch.setattr(cloud, "invoke", lambda *args: calls.append("lambda"))
+    monkeypatch.setattr(cloud, "order_facts", lambda *args: calls.append("bedrock"))
+    app = AppTest.from_file("../app.py", default_timeout=30).run()
+    app.session_state.cloud = True
+    app.session_state.test_ok = True
+    app.query_params["CRYONEXIS_PRIVATE_AWS"] = "1"
+    click(app, "AWS Integration")
+    assert not app.session_state.cloud
+    assert not any("Lambda" in b.label or "Connection" in b.label for b in app.button)
+    assert any("Archived verification" in h.value for h in app.subheader)
+    click(app, "Intervention Optimizer")
+    click(app, "₹4,200")
+    assert app.metric[0].value == "₹4,050"
+    assert not any("Bedrock" in b.label for b in app.button)
+    assert not calls
